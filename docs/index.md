@@ -35,8 +35,8 @@ ChainResult result = new ChainEngine(transport).run(spec, prompt);
 
 ## What you get
 
-- Zero runtime dependencies in the core: records, sealed interfaces,
-  pattern matching and `java.lang.System.Logger`. No reflection, no Lombok.
+- Minimal runtime dependencies in the core: records, sealed interfaces,
+  pattern matching and SLF4J for logging. No reflection, no Lombok.
 - A pure transport SPI: Kaskade prescribes nothing about the wire protocol;
   any HTTP client (or anything else) works.
 - Repair pipelines (`Fixer`) and acceptance rules (`Validator`): plain

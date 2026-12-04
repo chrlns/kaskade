@@ -1,5 +1,8 @@
 package pub.source.kaskade.examples;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import pub.source.kaskade.Chain;
 import pub.source.kaskade.ChainEngine;
 import pub.source.kaskade.ChainResult;
@@ -18,6 +21,8 @@ import pub.source.kaskade.Validators;
  * {@code extractJson}.</p>
  */
 public final class StructuredOutputExample {
+
+    private static final Logger LOG = LoggerFactory.getLogger(StructuredOutputExample.class);
 
     private StructuredOutputExample() {
     }
@@ -55,8 +60,8 @@ public final class StructuredOutputExample {
         ChainResult result = new ChainEngine(transport).run(spec(),
                 "Extract the person as JSON");
 
-        System.out.println(result);
-        System.out.println("calls: " + transport.calledModels() + ", accepted? "
-                + (result instanceof ChainResult.Accepted));
+        LOG.info("{}", result);
+        LOG.info("calls: {}, accepted? {}", transport.calledModels(),
+                result instanceof ChainResult.Accepted);
     }
 }

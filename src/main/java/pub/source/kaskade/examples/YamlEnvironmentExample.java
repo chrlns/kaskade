@@ -2,6 +2,9 @@ package pub.source.kaskade.examples;
 
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import pub.source.kaskade.ChainEngine;
 import pub.source.kaskade.ChainResult;
 import pub.source.kaskade.ChainSpec;
@@ -24,6 +27,8 @@ import pub.source.kaskade.yaml.FunctionResolver;
  * {@code ChainYaml.load(Path.of("config", env + ".yaml"), resolver())}.</p>
  */
 public final class YamlEnvironmentExample {
+
+    private static final Logger LOG = LoggerFactory.getLogger(YamlEnvironmentExample.class);
 
     private YamlEnvironmentExample() {
     }
@@ -101,7 +106,7 @@ public final class YamlEnvironmentExample {
         ChainResult devResult = new ChainEngine(transport).run(dev, "Extract the product number");
         ChainResult prodResult = new ChainEngine(transport).run(prod, "Extract the product number");
 
-        System.out.println("dev has " + dev.steps().size() + " step(s): " + devResult);
-        System.out.println("prod has " + prod.steps().size() + " step(s): " + prodResult);
+        LOG.info("dev has {} step(s): {}", dev.steps().size(), devResult);
+        LOG.info("prod has {} step(s): {}", prod.steps().size(), prodResult);
     }
 }

@@ -322,11 +322,11 @@ Add a budget to any chain (both frontends):
 
 ## Logging
 
-The engine uses `java.lang.System.Logger` (level `WARNING`) to explain every
-escalation: transport failures with retry counts, throwing fixers/validators,
-skipped paid steps, and budget warnings. Configure the `java.util.logging`
-backend to adjust levels; expect warnings in the console during tests that
-simulate failures.
+The engine logs through SLF4J (level `WARNING`) to explain every escalation:
+transport failures with retry counts, throwing fixers/validators, skipped paid
+steps, and budget warnings. Add an SLF4J backend of your choice (e.g.
+`slf4j-simple`, Logback) to your application to adjust levels; expect warnings
+in the console during tests that simulate failures.
 
 ## Testing chains
 

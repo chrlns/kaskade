@@ -3,6 +3,9 @@ package pub.source.kaskade.examples;
 import java.util.Set;
 import java.util.regex.Pattern;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import pub.source.kaskade.Chain;
 import pub.source.kaskade.ChainEngine;
 import pub.source.kaskade.ChainResult;
@@ -24,6 +27,8 @@ import pub.source.kaskade.Validators;
  * silently repaired guess.</p>
  */
 public final class LabelClassificationExample {
+
+    private static final Logger LOG = LoggerFactory.getLogger(LabelClassificationExample.class);
 
     private LabelClassificationExample() {
     }
@@ -67,8 +72,8 @@ public final class LabelClassificationExample {
         ChainResult result = new ChainEngine(transport).run(spec(),
                 "Classify the tone of this review");
 
-        System.out.println(result);
-        System.out.println("calls: " + transport.calledModels());
+        LOG.info("{}", result);
+        LOG.info("calls: {}", transport.calledModels());
     }
 
     private static Fixer regexNormalizeLabel(String label) {

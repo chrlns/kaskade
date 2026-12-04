@@ -2,6 +2,9 @@ package pub.source.kaskade.examples;
 
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import pub.source.kaskade.Chain;
 import pub.source.kaskade.ChainEngine;
 import pub.source.kaskade.ChainResult;
@@ -17,6 +20,8 @@ import pub.source.kaskade.Validators;
  * ceiling is the caller's loop, not the budget.
  */
 public final class BatchCostExample {
+
+    private static final Logger LOG = LoggerFactory.getLogger(BatchCostExample.class);
 
     private BatchCostExample() {
     }
@@ -59,16 +64,16 @@ public final class BatchCostExample {
             ChainResult result = engine.run(spec(), prompt);
             batchTotal += result.totalCostUsd();
             switch (result) {
-                case ChainResult.Accepted a -> System.out.println(prompt + " accepted by "
-                        + a.model().model() + " for " + a.totalCostUsd() + " USD");
+                case ChainResult.Accepted a -> LOG.info("{} accepted by {} for {} USD",
+                        prompt, a.model().model(), a.totalCostUsd());
                 case ChainResult.Rejected r -> {
                     quarantined++;
-                    System.out.println(prompt + " quarantined: " + r.content());
+                    LOG.info("{} quarantined: {}", prompt, r.content());
                 }
-                case ChainResult.Failed f -> System.out.println(prompt + " skipped: " + f.reason());
+                case ChainResult.Failed f -> LOG.info("{} skipped: {}", prompt, f.reason());
             }
         }
 
-        System.out.println("batch total: " + batchTotal + " USD, quarantined: " + quarantined);
+        LOG.info("batch total: {} USD, quarantined: {}", batchTotal, quarantined);
     }
 }

@@ -2,6 +2,9 @@ package pub.source.kaskade.examples;
 
 import java.util.regex.Pattern;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import pub.source.kaskade.ChainEngine;
 import pub.source.kaskade.ChainResult;
 import pub.source.kaskade.ChainSpec;
@@ -18,6 +21,8 @@ import pub.source.kaskade.Validators;
  * escalation is optional.</p>
  */
 public final class StrictContractExample {
+
+    private static final Logger LOG = LoggerFactory.getLogger(StrictContractExample.class);
 
     private StrictContractExample() {
     }
@@ -49,6 +54,6 @@ public final class StrictContractExample {
 
         ChainResult result = new ChainEngine(transport).run(spec(), "Build the report query");
 
-        System.out.println(result);
+        LOG.info("{}", result);
     }
 }

@@ -2,6 +2,9 @@ package pub.source.kaskade.examples;
 
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import pub.source.kaskade.Chain;
 import pub.source.kaskade.ChainEngine;
 import pub.source.kaskade.ChainResult;
@@ -22,6 +25,8 @@ import pub.source.kaskade.Validators;
  * applied retroactively.</p>
  */
 public final class CostMeasurementExample {
+
+    private static final Logger LOG = LoggerFactory.getLogger(CostMeasurementExample.class);
 
     private CostMeasurementExample() {
     }
@@ -61,11 +66,11 @@ public final class CostMeasurementExample {
             if (result instanceof ChainResult.Accepted a && a.model().provider().equals("cloud")) {
                 paidRuns++;
             }
-            System.out.println(result);
+            LOG.info("{}", result);
         }
 
-        System.out.println("measured: " + totalCost + " USD total, " + paidRuns + " paid run(s)");
-        System.out.println("decision: a STOP_BEFORE_PAID budget of 0.10 USD would have "
+        LOG.info("measured: {} USD total, {} paid run(s)", totalCost, paidRuns);
+        LOG.info("decision: a STOP_BEFORE_PAID budget of 0.10 USD would have "
                 + "turned each 0.20 USD run into a free local rejection");
     }
 }

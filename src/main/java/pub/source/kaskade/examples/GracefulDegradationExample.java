@@ -1,5 +1,8 @@
 package pub.source.kaskade.examples;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import pub.source.kaskade.Chain;
 import pub.source.kaskade.ChainEngine;
 import pub.source.kaskade.ChainResult;
@@ -17,6 +20,8 @@ import pub.source.kaskade.Validators;
  * seconds.</p>
  */
 public final class GracefulDegradationExample {
+
+    private static final Logger LOG = LoggerFactory.getLogger(GracefulDegradationExample.class);
 
     private GracefulDegradationExample() {
     }
@@ -52,7 +57,7 @@ public final class GracefulDegradationExample {
         ChainEngine engine = new ChainEngine(new WithBackoff(flaky, 10));
         ChainResult result = engine.run(spec(), "Summarize this");
 
-        System.out.println(result);
-        System.out.println("transport calls: " + flaky.calledModels());
+        LOG.info("{}", result);
+        LOG.info("transport calls: {}", flaky.calledModels());
     }
 }

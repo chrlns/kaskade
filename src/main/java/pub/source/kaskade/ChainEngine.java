@@ -1,9 +1,10 @@
 package pub.source.kaskade;
 
-import java.lang.System.Logger;
-import java.lang.System.Logger.Level;
 import java.util.List;
 import java.util.Objects;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Executes a {@link ChainSpec}.
@@ -29,7 +30,7 @@ import java.util.Objects;
  */
 public final class ChainEngine {
 
-    private static final Logger LOG = System.getLogger(ChainEngine.class.getName());
+    private static final Logger LOG = LoggerFactory.getLogger(ChainEngine.class);
 
     private final Transport transport;
 
@@ -74,11 +75,11 @@ public final class ChainEngine {
                     }
                     case STOP_BEFORE_PAID -> {
                         if (step.paid()) {
-                            LOG.log(Level.WARNING, "budget exhausted; skipping paid step {0} ({1})", new Object[]{i, step.model().model()});
+                            LOG.warn("budget exhausted; skipping paid step {} ({})", i, step.model().model());
                             continue;
                         }
                     }
-                    case WARN -> LOG.log(Level.WARNING, "budget exhausted; spent {0} of {1} USD; continuing", new Object[]{total, budget.maxCostUsd()});
+                    case WARN -> LOG.warn("budget exhausted; spent {} of {} USD; continuing", total, budget.maxCostUsd());
                 }
             }
 
@@ -110,8 +111,10 @@ public final class ChainEngine {
             try {
                 return transport.call(step.model(), prompt);
             } catch (Exception e) {
-                LOG.log(Level.WARNING, "transport attempt {0}/{1} failed for {2}", new Object[]{attempt, attempts, step.model()});
-                LOG.log(Level.DEBUG, "Exception", e);
+                LOG.warn("transport attempt {}/{} failed for {}", attempt, attempts, step.model());
+                if (LOG.isDebugEnabled()) {
+                    LOG.debug("transport attempt {}/{} failed for {}", attempt, attempts, step.model(), e);
+                }
             }
         }
         return null;
@@ -122,7 +125,7 @@ public final class ChainEngine {
             try {
                 content = fixer.fix(content);
             } catch (RuntimeException e) {
-                LOG.log(Level.WARNING, "fixer failed for " + step.model(), e);
+                LOG.warn("fixer failed for {}", step.model(), e);
                 return null;
             }
         }
@@ -135,7 +138,7 @@ public final class ChainEngine {
             try {
                 ok = validator.test(content);
             } catch (RuntimeException e) {
-                LOG.log(Level.WARNING, "validator failed for " + step.model(), e);
+                LOG.warn("validator failed for {}", step.model(), e);
                 ok = false;
             }
             if (!ok) {

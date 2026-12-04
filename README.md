@@ -52,12 +52,12 @@ mvn test -Dtest=ExamplesTest
 
 - Java 25, single Maven module, groupId `pub.source`, Java package
   `pub.source.kaskade`.
-- Zero required runtime dependencies in the core: records, sealed interfaces,
-  pattern matching, `java.lang.System.Logger`. No reflection, no annotation
-  processing, no Lombok.
-- SnakeYAML is the only third-party dependency and is confined to the
-  `pub.source.kaskade.yaml` package. (Jackson would be allowed there too, but
-  is not needed.)
+- Minimal dependencies in the core: records, sealed interfaces, pattern
+  matching, SLF4J for logging. No reflection, no annotation processing, no
+  Lombok.
+- SnakeYAML and SLF4J are the only third-party dependencies; SnakeYAML is
+  confined to the `pub.source.kaskade.yaml` package. (Jackson would be allowed
+  there too, but is not needed.)
 - One internal spec model is the single source of truth shared by both
   frontends (fluent Java API and YAML).
 - JUnit 5 tests, no frameworks.
