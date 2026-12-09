@@ -174,4 +174,4 @@ Requires JDK 25.
 ## Note on Coding Agent usage
 
 This little library was created using Mistral Vibe CLI with Qwen4-35B-A3B running locally on a Mac book
-which I consider an acceptable usage of these tools. The library will be further maintained by the human author.
+which is considered an acceptable usage of these tools. The library will be further maintained by the human author.
