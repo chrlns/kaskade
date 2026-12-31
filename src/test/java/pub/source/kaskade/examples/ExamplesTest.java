@@ -208,4 +208,24 @@ class ExamplesTest {
 
         assertTrue(failed.reason().contains("failed at transport"));
     }
+
+    @Test
+    void withBackoffRejectsNegativePauseMillis() {
+        StubTransport stub = new StubTransport();
+        assertThrows(IllegalArgumentException.class, () -> new WithBackoff(stub, -1));
+        assertThrows(NullPointerException.class, () -> new WithBackoff(null, 100));
+    }
+
+    @Test
+    void withBackoffPreservesFirstFailureAsSuppressed() {
+        StubTransport inner = new StubTransport()
+                .fail("m", new IllegalStateException("first"))
+                .fail("m", new IllegalStateException("second"));
+        WithBackoff backoff = new WithBackoff(inner, 0);
+        Exception thrown = assertThrows(Exception.class, () ->
+                backoff.call(new pub.source.kaskade.ModelRef("p", "m", java.util.Map.of()), "prompt"));
+        assertEquals("second", thrown.getMessage());
+        assertEquals(1, thrown.getSuppressed().length);
+        assertEquals("first", thrown.getSuppressed()[0].getMessage());
+    }
 }
