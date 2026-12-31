@@ -170,4 +170,46 @@ class ChainYamlTest {
                   - {fixers: []}
                 """));
     }
+
+    @Test
+    void complexParamsValuesAreRejected() {
+        // list value
+        IllegalArgumentException e1 = assertThrows(IllegalArgumentException.class, () ->
+                ChainYaml.load("""
+                        name: demo
+                        steps:
+                          - model:
+                              provider: p
+                              model: m
+                              params:
+                                temperature: [0.2]
+                        """));
+        assertTrue(e1.getMessage().contains("temperature"));
+        // map value
+        assertThrows(IllegalArgumentException.class, () ->
+                ChainYaml.load("""
+                        name: demo
+                        steps:
+                          - model:
+                              provider: p
+                              model: m
+                              params:
+                                opts: {a: b}
+                        """));
+        // scalar values still work (string, number, boolean)
+        ChainSpec spec = ChainYaml.load("""
+                name: demo
+                steps:
+                  - model:
+                      provider: p
+                      model: m
+                      params:
+                        temperature: 0.2
+                        label: "x"
+                        flag: true
+                """);
+        assertEquals("0.2", spec.steps().get(0).model().params().get("temperature"));
+        assertEquals("x", spec.steps().get(0).model().params().get("label"));
+        assertEquals("true", spec.steps().get(0).model().params().get("flag"));
+    }
 }
