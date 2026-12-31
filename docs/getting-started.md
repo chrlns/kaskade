@@ -375,6 +375,6 @@ cookbook.
   pinning tests, live in the `pub.source.kaskade.examples` package
   (`mvn test -Dtest=ExamplesTest`).
 - The Javadoc (`mvn javadoc:javadoc`, then open
-  `target/reports/apidocs/index.html`) documents every public type.
+  `target/site/apidocs/index.html`) documents every public type.
 - Browsable HTML versions of these pages:
   `mvn -Pdocs generate-resources`, then open `target/docs-html/`.
