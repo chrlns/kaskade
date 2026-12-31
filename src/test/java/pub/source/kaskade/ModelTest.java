@@ -20,6 +20,16 @@ class ModelTest {
     }
 
     @Test
+    void modelRefSafeLabelExcludesParams() {
+        ModelRef ref = new ModelRef("cloud", "gpt-5", Map.of("apiKey", "sk-secret"));
+        assertEquals("cloud/gpt-5", ref.safeLabel());
+        assertFalse(ref.safeLabel().contains("sk-secret"));
+        assertFalse(ref.safeLabel().contains("apiKey"));
+        // toString still includes params (programmatic use), safeLabel does not
+        assertTrue(ref.toString().contains("sk-secret"));
+    }
+
+    @Test
     void chainSpecCopiesStepsAndDefaultsNullLists() {
         assertEquals(List.of(), new ChainSpec("c", null, null).steps());
         StepSpec step = new StepSpec(new ModelRef("p", "m", Map.of()), null, null, 0, false);
