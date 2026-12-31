@@ -92,7 +92,9 @@ public final class ChainYaml {
 
         Object root;
         try {
-            root = new Yaml(new SafeConstructor(new LoaderOptions())).load(yaml);
+            LoaderOptions options = new LoaderOptions();
+            options.setAllowDuplicateKeys(false);
+            root = new Yaml(new SafeConstructor(options)).load(yaml);
         } catch (RuntimeException e) {
             throw new IllegalArgumentException("invalid YAML: " + e.getMessage(), e);
         }
