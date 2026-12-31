@@ -15,6 +15,12 @@ import java.util.List;
 public record StepSpec(ModelRef model, List<Fixer> fixers, List<Validator> validators,
                        int transportRetries, boolean paid) {
 
+    /**
+     * Upper bound for {@code transportRetries}; larger values would overflow
+     * {@code transportRetries + 1} in the engine and silently skip the step.
+     */
+    public static final int MAX_TRANSPORT_RETRIES = 1_000;
+
     public StepSpec {
         if (model == null) {
             throw new IllegalArgumentException("model must not be null");
@@ -23,6 +29,10 @@ public record StepSpec(ModelRef model, List<Fixer> fixers, List<Validator> valid
         validators = validators == null ? List.of() : List.copyOf(validators);
         if (transportRetries < 0) {
             throw new IllegalArgumentException("transportRetries must be >= 0, got " + transportRetries);
+        }
+        if (transportRetries > MAX_TRANSPORT_RETRIES) {
+            throw new IllegalArgumentException(
+                    "transportRetries must be <= " + MAX_TRANSPORT_RETRIES + ", got " + transportRetries);
         }
     }
 }

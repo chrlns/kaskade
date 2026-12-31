@@ -170,4 +170,16 @@ class ChainYamlTest {
                   - {fixers: []}
                 """));
     }
+
+    @Test
+    void excessiveTransportRetriesInYamlFails() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () ->
+                ChainYaml.load("""
+                        name: big
+                        steps:
+                          - model: {provider: p, model: m}
+                            transportRetries: 2147483647
+                        """));
+        assertTrue(e.getMessage().contains("transportRetries"));
+    }
 }

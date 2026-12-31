@@ -216,6 +216,10 @@ public final class ChainYaml {
             return fallback;
         }
         if (value instanceof Number number && number.intValue() == number.doubleValue() && number.intValue() >= 0) {
+            if (number.intValue() > StepSpec.MAX_TRANSPORT_RETRIES) {
+                throw new IllegalArgumentException(ctx + "." + key
+                        + " must be <= " + StepSpec.MAX_TRANSPORT_RETRIES + ", got " + typeName(value));
+            }
             return number.intValue();
         }
         throw new IllegalArgumentException(ctx + "." + key + " must be a non-negative integer, got " + typeName(value));
