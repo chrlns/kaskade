@@ -208,4 +208,15 @@ class ExamplesTest {
 
         assertTrue(failed.reason().contains("failed at transport"));
     }
+
+    @Test
+    void stubTransportRejectsInvalidScriptArguments() {
+        StubTransport stub = new StubTransport();
+        assertThrows(NullPointerException.class, () -> stub.respond("m", null));
+        assertThrows(IllegalArgumentException.class, () -> stub.respond("m", "x", Double.NaN));
+        assertThrows(IllegalArgumentException.class, () -> stub.respond("m", "x", -1));
+        assertThrows(IllegalArgumentException.class, () -> stub.respond("m", "x", Double.POSITIVE_INFINITY));
+        assertThrows(NullPointerException.class, () -> stub.fail("m", null));
+        assertThrows(NullPointerException.class, () -> stub.respond(null, "x"));
+    }
 }
