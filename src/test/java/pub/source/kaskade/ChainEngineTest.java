@@ -259,4 +259,21 @@ class ChainEngineTest {
         assertThrows(NullPointerException.class, () -> engine.run(null, "p"));
         assertThrows(NullPointerException.class, () -> engine.run(new ChainSpec("c", null, List.of()), null));
     }
+
+    @Test
+    void budgetExhaustionIsOrderIndependentWithinEpsilon() {
+        // 0.1 + 0.7 = 0.7999999999999999 in IEEE 754, which is < 0.8 without epsilon
+        ScriptedTransport transport = new ScriptedTransport((model, prompt) ->
+                new TransportResult("nope", model.equals(A) ? 0.1 : 0.7));
+        ChainSpec spec = new ChainSpec("c", new BudgetSpec(0.8, OnExhausted.FAIL), List.of(
+                step(A, List.of(), List.of(s -> false)),
+                step(B, List.of(), List.of(s -> false)),
+                step(C, List.of(), List.of(s -> false))));
+
+        ChainResult.Failed failed = assertInstanceOf(ChainResult.Failed.class,
+                new ChainEngine(transport).run(spec, "p"));
+
+        assertEquals(2, transport.calls.size(), "third step must be blocked by exhausted budget");
+        assertTrue(failed.reason().contains("exhausted"), failed.reason());
+    }
 }

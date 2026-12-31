@@ -148,7 +148,10 @@ public final class ChainEngine {
         return true;
     }
 
+    private static final double BUDGET_EPSILON = 1e-9;
+
     private static boolean isExhausted(BudgetSpec budget, double total) {
-        return budget != null && !budget.unlimited() && total >= budget.maxCostUsd();
+        return budget != null && !budget.unlimited()
+                && total + BUDGET_EPSILON >= budget.maxCostUsd();
     }
 }
