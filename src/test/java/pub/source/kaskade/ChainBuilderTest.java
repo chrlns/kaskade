@@ -87,4 +87,18 @@ class ChainBuilderTest {
         assertThrows(IllegalArgumentException.class, () ->
                 new StepSpec(new ModelRef("p", "m", Map.of()), List.of(), List.of(), -1, false));
     }
+
+    @Test
+    void excessiveTransportRetriesFailsInsteadOfOverflowing() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new StepSpec(new ModelRef("p", "m", Map.of()), List.of(), List.of(),
+                        Integer.MAX_VALUE, false));
+        assertThrows(IllegalArgumentException.class, () ->
+                Chain.builder("x").step(s -> s.model("p", "m")
+                        .transportRetries(StepSpec.MAX_TRANSPORT_RETRIES + 1)).build());
+        // boundary value is accepted
+        ChainSpec spec = Chain.builder("ok").step(s -> s.model("p", "m")
+                .transportRetries(StepSpec.MAX_TRANSPORT_RETRIES)).build();
+        assertEquals(StepSpec.MAX_TRANSPORT_RETRIES, spec.steps().get(0).transportRetries());
+    }
 }
