@@ -55,6 +55,9 @@ final class JsonSyntax {
     }
 
     private boolean object(int depth) {
+        if (depth > MAX_DEPTH) {
+            return false;
+        }
         i++; // consume '{'
         skipWhitespace();
         if (i < s.length() && s.charAt(i) == '}') {
@@ -96,6 +99,9 @@ final class JsonSyntax {
     }
 
     private boolean array(int depth) {
+        if (depth > MAX_DEPTH) {
+            return false;
+        }
         i++; // consume '['
         skipWhitespace();
         if (i < s.length() && s.charAt(i) == ']') {
