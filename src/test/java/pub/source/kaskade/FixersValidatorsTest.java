@@ -86,5 +86,9 @@ class FixersValidatorsTest {
         assertFalse(isJson.test("[1, 2,]"));
         // hostile deep nesting must be a clean rejection, not a crash
         assertFalse(isJson.test("[".repeat(10000) + "]".repeat(10000)));
+        // depth limit is uniform: 256 levels accepted, 257 rejected (empty or not)
+        assertTrue(isJson.test("[".repeat(256) + "]".repeat(256)));
+        assertFalse(isJson.test("[".repeat(257) + "]".repeat(257)));
+        assertFalse(isJson.test("[".repeat(257) + "1" + "]".repeat(257)));
     }
 }
