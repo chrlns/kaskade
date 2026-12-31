@@ -175,3 +175,6 @@ Requires JDK 25.
 
 This little library was created using Mistral Vibe CLI with Qwen4-35B-A3B running locally on a Mac book
 which is considered an acceptable usage of these tools. The library will be further maintained by the human author.
+
+> **Note:** The parameterized built-ins (`contains`, `matches`, `maxLength`, `regexReplace`) are not addressable from YAML rules; use them from Java code.
+
