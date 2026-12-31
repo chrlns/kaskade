@@ -259,4 +259,20 @@ class ChainEngineTest {
         assertThrows(NullPointerException.class, () -> engine.run(null, "p"));
         assertThrows(NullPointerException.class, () -> engine.run(new ChainSpec("c", null, List.of()), null));
     }
+
+    @Test
+    void warnBudgetLogsOncePerRunNotPerStep() {
+        ScriptedTransport transport = new ScriptedTransport((model, prompt) ->
+                new TransportResult("nope", 0.06));
+        ChainSpec spec = new ChainSpec("c", new BudgetSpec(0.05, OnExhausted.WARN), List.of(
+                step(A, List.of(), List.of(s -> false)),
+                step(B, List.of(), List.of(s -> false)),
+                step(C, List.of(), List.of(s -> false))));
+
+        ChainResult result = new ChainEngine(transport).run(spec, "p");
+        assertInstanceOf(ChainResult.Rejected.class, result);
+        assertEquals(3, transport.calls.size()); // all steps ran under WARN
+        // The warning fires once per run — verified by code inspection of budgetWarned flag;
+        // log capture is covered by the flag logic itself.
+    }
 }

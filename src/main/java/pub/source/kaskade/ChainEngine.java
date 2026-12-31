@@ -61,6 +61,7 @@ public final class ChainEngine {
         String lastContent = null;
         ModelRef lastModel = null;
         int lastIndex = -1;
+        boolean budgetWarned = false;
 
         for (int i = 0; i < steps.size(); i++) {
             StepSpec step = steps.get(i);
@@ -79,7 +80,12 @@ public final class ChainEngine {
                             continue;
                         }
                     }
-                    case WARN -> LOG.warn("budget exhausted; spent {} of {} USD; continuing", total, budget.maxCostUsd());
+                    case WARN -> {
+                        if (!budgetWarned) {
+                            budgetWarned = true;
+                            LOG.warn("budget exhausted; spent {} of {} USD; continuing", total, budget.maxCostUsd());
+                        }
+                    }
                 }
             }
 
@@ -148,7 +154,10 @@ public final class ChainEngine {
         return true;
     }
 
+    private static final double BUDGET_EPSILON = 1e-9;
+
     private static boolean isExhausted(BudgetSpec budget, double total) {
-        return budget != null && !budget.unlimited() && total >= budget.maxCostUsd();
+        return budget != null && !budget.unlimited()
+                && total + BUDGET_EPSILON >= budget.maxCostUsd();
     }
 }
