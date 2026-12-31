@@ -49,6 +49,7 @@ class FixersValidatorsTest {
         assertFalse(Validators.matches(Pattern.compile("\\d+")).test("42a"));
         assertTrue(Validators.maxLength(3).test("abc"));
         assertFalse(Validators.maxLength(3).test("abcd"));
+        assertFalse(Validators.maxLength(3).test(null));
         assertThrows(IllegalArgumentException.class, () -> Validators.maxLength(-1));
     }
 

@@ -41,7 +41,7 @@ public final class Validators {
         if (maxLength < 0) {
             throw new IllegalArgumentException("maxLength must be >= 0, got " + maxLength);
         }
-        return response -> response == null || response.length() <= maxLength;
+        return response -> response != null && response.length() <= maxLength;
     }
 
     /**
