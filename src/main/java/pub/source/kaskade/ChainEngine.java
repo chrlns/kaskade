@@ -75,7 +75,7 @@ public final class ChainEngine {
                     }
                     case STOP_BEFORE_PAID -> {
                         if (step.paid()) {
-                            LOG.warn("budget exhausted; skipping paid step {} ({})", i, step.model().model());
+                            LOG.warn("budget exhausted; skipping paid step {} ({})", i, step.model().safeLabel());
                             continue;
                         }
                     }
@@ -111,9 +111,9 @@ public final class ChainEngine {
             try {
                 return transport.call(step.model(), prompt);
             } catch (Exception e) {
-                LOG.warn("transport attempt {}/{} failed for {}", attempt, attempts, step.model());
+                LOG.warn("transport attempt {}/{} failed for {}", attempt, attempts, step.model().safeLabel());
                 if (LOG.isDebugEnabled()) {
-                    LOG.debug("transport attempt {}/{} failed for {}", attempt, attempts, step.model(), e);
+                    LOG.debug("transport attempt {}/{} failed for {}", attempt, attempts, step.model().safeLabel(), e);
                 }
             }
         }
@@ -125,7 +125,7 @@ public final class ChainEngine {
             try {
                 content = fixer.fix(content);
             } catch (RuntimeException e) {
-                LOG.warn("fixer failed for {}", step.model(), e);
+                LOG.warn("fixer failed for {}", step.model().safeLabel(), e);
                 return null;
             }
         }
@@ -138,7 +138,7 @@ public final class ChainEngine {
             try {
                 ok = validator.test(content);
             } catch (RuntimeException e) {
-                LOG.warn("validator failed for {}", step.model(), e);
+                LOG.warn("validator failed for {}", step.model().safeLabel(), e);
                 ok = false;
             }
             if (!ok) {

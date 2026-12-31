@@ -7,7 +7,9 @@ import java.util.Map;
  *
  * @param provider transport-side provider identifier, e.g. {@code "ollama"}, never blank
  * @param model    provider-side model identifier, e.g. {@code "llama3.2"}, never blank
- * @param params   provider-specific call parameters, e.g. {@code temperature -> 0.2}, never null
+ * @param params   provider-specific call parameters, e.g. {@code temperature -> 0.2}, never null.
+ *                 May contain secrets (e.g. API keys) — use {@link #safeLabel()} for logging,
+ *                 never log the record's {@code toString()} which includes {@code params}.
  */
 public record ModelRef(String provider, String model, Map<String, String> params) {
 
@@ -19,5 +21,15 @@ public record ModelRef(String provider, String model, Map<String, String> params
             throw new IllegalArgumentException("model must not be null or blank");
         }
         params = params == null ? Map.of() : Map.copyOf(params);
+    }
+
+    /**
+     * A log-safe label that never includes {@code params} (which may contain
+     * secrets such as API keys).
+     *
+     * @return {@code "provider/model"}
+     */
+    public String safeLabel() {
+        return provider + "/" + model;
     }
 }
