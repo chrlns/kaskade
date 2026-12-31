@@ -110,6 +110,11 @@ public final class ChainEngine {
         for (int attempt = 1; attempt <= attempts; attempt++) {
             try {
                 return transport.call(step.model(), prompt);
+            } catch (InterruptedException e) {
+                // Preserve the interrupt status and abort immediately — do NOT retry.
+                Thread.currentThread().interrupt();
+                LOG.warn("transport interrupted for {}; aborting retries", step.model());
+                return null;
             } catch (Exception e) {
                 LOG.warn("transport attempt {}/{} failed for {}", attempt, attempts, step.model());
                 if (LOG.isDebugEnabled()) {
