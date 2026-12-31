@@ -138,9 +138,9 @@ public final class ChainYaml {
         double maxCostUsd = 0.0;
         if (map.containsKey("maxCostUsd")) {
             Object value = map.get("maxCostUsd");
-            if (!(value instanceof Number number) || Double.isNaN(number.doubleValue())) {
+            if (!(value instanceof Number number) || !Double.isFinite(number.doubleValue())) {
                 throw new IllegalArgumentException(
-                        "budget.maxCostUsd must be a number, got " + typeName(value));
+                        "budget.maxCostUsd must be a finite number, got " + typeName(value));
             }
             maxCostUsd = number.doubleValue();
         }

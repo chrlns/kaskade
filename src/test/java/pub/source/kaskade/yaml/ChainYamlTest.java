@@ -157,6 +157,26 @@ class ChainYamlTest {
     }
 
     @Test
+    void nonFiniteMaxCostUsdInYamlFails() {
+        assertThrows(IllegalArgumentException.class, () ->
+                ChainYaml.load("""
+                        name: broken
+                        budget:
+                          maxCostUsd: .inf
+                        steps:
+                          - model: {provider: p, model: m}
+                        """));
+        assertThrows(IllegalArgumentException.class, () ->
+                ChainYaml.load("""
+                        name: broken
+                        budget:
+                          maxCostUsd: .nan
+                        steps:
+                          - model: {provider: p, model: m}
+                        """));
+    }
+
+    @Test
     void invalidDocumentsFail() {
         assertThrows(IllegalArgumentException.class, () -> ChainYaml.load("- just\n- a\n- list\n"));
         assertThrows(IllegalArgumentException.class, () -> ChainYaml.load(""));
