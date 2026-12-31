@@ -259,4 +259,27 @@ class ChainEngineTest {
         assertThrows(NullPointerException.class, () -> engine.run(null, "p"));
         assertThrows(NullPointerException.class, () -> engine.run(new ChainSpec("c", null, List.of()), null));
     }
+
+    @Test
+    void interruptedExceptionIsNotRetriedAndPreservesInterruptStatus() {
+        AtomicInteger attempts = new AtomicInteger();
+        Thread.currentThread().interrupt(); // pre-set interrupt so the throwing transport simulates interruption
+        try {
+            ScriptedTransport transport = new ScriptedTransport((model, prompt) -> {
+                attempts.incrementAndGet();
+                throw new InterruptedException("cancelled");
+            });
+            ChainSpec spec = new ChainSpec("c", null, List.of(
+                    new StepSpec(A, List.of(), List.of(), 5, false)));
+
+            ChainResult result = new ChainEngine(transport).run(spec, "p");
+
+            assertInstanceOf(ChainResult.Failed.class, result);
+            assertEquals(1, attempts.get()); // no retries after interrupt
+            assertTrue(Thread.currentThread().isInterrupted()); // interrupt status preserved
+        } finally {
+            // clear the interrupt flag so other tests are not affected
+            Thread.interrupted();
+        }
+    }
 }
