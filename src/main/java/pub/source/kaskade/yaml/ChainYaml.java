@@ -181,10 +181,21 @@ public final class ChainYaml {
         if (map.containsKey("params")) {
             Map<?, ?> paramsMap = asMap(map.get("params"), ctx + ".params");
             for (Map.Entry<?, ?> entry : paramsMap.entrySet()) {
-                if (entry.getValue() == null) {
-                    throw new IllegalArgumentException(ctx + ".params." + entry.getKey() + " must not be null");
+                Object key = entry.getKey();
+                Object value = entry.getValue();
+                if (value == null) {
+                    throw new IllegalArgumentException(ctx + ".params." + key + " must not be null");
                 }
-                params.put(String.valueOf(entry.getKey()), String.valueOf(entry.getValue()));
+                // Accept scalar keys/values (String, Number, Boolean); reject complex types
+                // (maps, lists) that String.valueOf would silently stringify.
+                if (!(key instanceof String || key instanceof Number || key instanceof Boolean)) {
+                    throw new IllegalArgumentException(ctx + ".params key must be a scalar, got " + typeName(key));
+                }
+                if (value instanceof Map || value instanceof List) {
+                    throw new IllegalArgumentException(ctx + ".params." + key
+                            + " must be a scalar (string, number or boolean), got " + typeName(value));
+                }
+                params.put(String.valueOf(key), String.valueOf(value));
             }
         }
         return new ModelRef(provider, model, params);
