@@ -170,4 +170,26 @@ class ChainYamlTest {
                   - {fixers: []}
                 """));
     }
+
+    @Test
+    void duplicateYamlKeysAreRejected() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () ->
+                ChainYaml.load("""
+                        name: demo
+                        name: other
+                        steps:
+                          - model: {provider: p, model: m}
+                        """));
+        assertTrue(e.getMessage().contains("invalid YAML"));
+        // duplicate nested key
+        assertThrows(IllegalArgumentException.class, () ->
+                ChainYaml.load("""
+                        name: demo
+                        budget:
+                          maxCostUsd: 0.5
+                          maxCostUsd: 100.0
+                        steps:
+                          - model: {provider: p, model: m}
+                        """));
+    }
 }
