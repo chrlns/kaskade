@@ -91,7 +91,8 @@ public final class Chain {
         private OnExhausted onExhausted = OnExhausted.FAIL;
 
         /**
-         * @param maxCostUsd maximum accumulated cost in USD; {@code <= 0} means unlimited
+         * @param maxCostUsd maximum accumulated cost in USD; {@code <= 0}, {@code NaN}
+         *                   or {@code +Infinity} mean unlimited
          */
         public BudgetBuilder maxCostUsd(double maxCostUsd) {
             this.maxCostUsd = maxCostUsd;

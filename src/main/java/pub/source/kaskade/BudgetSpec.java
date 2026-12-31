@@ -18,8 +18,9 @@ public record BudgetSpec(double maxCostUsd, OnExhausted onExhausted) {
 
     /**
      * @return true if this budget imposes no cost limit
+     *         ({@code <= 0}, {@code NaN} or {@code +Infinity} all mean unlimited)
      */
     public boolean unlimited() {
-        return !(maxCostUsd > 0.0);
+        return !(maxCostUsd > 0.0) || Double.isInfinite(maxCostUsd);
     }
 }

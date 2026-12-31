@@ -36,6 +36,7 @@ class ModelTest {
         assertTrue(new BudgetSpec(-1, OnExhausted.WARN).unlimited());
         assertTrue(new BudgetSpec(0.0, OnExhausted.FAIL).unlimited());
         assertTrue(new BudgetSpec(Double.NaN, OnExhausted.FAIL).unlimited());
+        assertTrue(new BudgetSpec(Double.POSITIVE_INFINITY, OnExhausted.FAIL).unlimited());
         assertFalse(new BudgetSpec(1, OnExhausted.FAIL).unlimited());
     }
 
