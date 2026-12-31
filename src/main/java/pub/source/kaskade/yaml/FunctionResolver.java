@@ -60,10 +60,12 @@ public interface FunctionResolver {
                                Map<String, ? extends Validator> validators) {
         Objects.requireNonNull(fixers, "fixers");
         Objects.requireNonNull(validators, "validators");
+        Map<String, ? extends Fixer> fixersCopy = Map.copyOf(fixers);
+        Map<String, ? extends Validator> validatorsCopy = Map.copyOf(validators);
         return new FunctionResolver() {
             @Override
             public Fixer fixer(String name) {
-                Fixer fixer = fixers.get(Objects.requireNonNull(name, "name"));
+                Fixer fixer = fixersCopy.get(Objects.requireNonNull(name, "name"));
                 if (fixer == null) {
                     throw new NoSuchElementException("unknown fixer '" + name + "'");
                 }
@@ -72,7 +74,7 @@ public interface FunctionResolver {
 
             @Override
             public Validator validator(String name) {
-                Validator validator = validators.get(Objects.requireNonNull(name, "name"));
+                Validator validator = validatorsCopy.get(Objects.requireNonNull(name, "name"));
                 if (validator == null) {
                     throw new NoSuchElementException("unknown validator '" + name + "'");
                 }

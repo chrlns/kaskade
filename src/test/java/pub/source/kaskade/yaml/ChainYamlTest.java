@@ -131,6 +131,17 @@ class ChainYamlTest {
     }
 
     @Test
+    void resolverSnapshotsInputMaps() {
+        java.util.Map<String, Fixer> fixers = new java.util.HashMap<>();
+        fixers.put("a", Fixers.trim());
+        FunctionResolver resolver = FunctionResolver.of(fixers, java.util.Map.of());
+        fixers.put("b", Fixers.extractJson()); // mutate after of()
+        // "b" must NOT be resolvable — the resolver snapshotted the map
+        assertThrows(java.util.NoSuchElementException.class, () -> resolver.fixer("b"));
+        assertSame(Fixers.trim().getClass(), resolver.fixer("a").getClass());
+    }
+
+    @Test
     void unknownKeysFailLoudly() {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () ->
                 ChainYaml.load("""
