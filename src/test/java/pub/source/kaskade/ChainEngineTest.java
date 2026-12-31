@@ -9,6 +9,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -258,5 +259,51 @@ class ChainEngineTest {
         assertThrows(NullPointerException.class, () -> new ChainEngine(null));
         assertThrows(NullPointerException.class, () -> engine.run(null, "p"));
         assertThrows(NullPointerException.class, () -> engine.run(new ChainSpec("c", null, List.of()), null));
+    }
+
+    @Test
+    void fixerThrowOnAllStepsProducesAccurateFailureMessage() {
+        ScriptedTransport transport = new ScriptedTransport((model, prompt) -> TransportResult.free("valid"));
+        ChainSpec spec = new ChainSpec("c", null, List.of(
+                step(A, List.of(s -> { throw new IllegalStateException("bug"); }), List.of())));
+
+        ChainResult.Failed failed = assertInstanceOf(ChainResult.Failed.class,
+                new ChainEngine(transport).run(spec, "p"));
+
+        assertFalse(failed.reason().contains("failed at transport"),
+                "message must not blame transport when it succeeded: " + failed.reason());
+        assertTrue(failed.reason().contains("fixer failed"), failed.reason());
+        assertEquals(0.0, failed.totalCostUsd(), 1e-12);
+        assertEquals(1, transport.calls.size()); // transport WAS called
+    }
+
+    @Test
+    void nullReturningFixerIsDetectedAndDoesNotReachNextFixer() {
+        AtomicInteger secondFixerCalls = new AtomicInteger();
+        ScriptedTransport transport = new ScriptedTransport((model, prompt) -> TransportResult.free("x"));
+        ChainSpec spec = new ChainSpec("c", null, List.of(
+                step(A, List.of(
+                        s -> null, // contract violation: returns null
+                        s -> { secondFixerCalls.incrementAndGet(); return s; }
+                ), List.of())));
+
+        ChainResult result = new ChainEngine(transport).run(spec, "p");
+
+        assertInstanceOf(ChainResult.Failed.class, result);
+        assertEquals(0, secondFixerCalls.get(), "next fixer must not be called with null");
+        assertFalse(((ChainResult.Failed) result).reason().contains("failed at transport"));
+    }
+
+    @Test
+    void transportFailureOnAllStepsKeepsOriginalMessage() {
+        ScriptedTransport transport = new ScriptedTransport((model, prompt) -> {
+            throw new IOException("down");
+        });
+        ChainSpec spec = new ChainSpec("c", null, List.of(step(A, List.of(), List.of())));
+
+        ChainResult.Failed failed = assertInstanceOf(ChainResult.Failed.class,
+                new ChainEngine(transport).run(spec, "p"));
+
+        assertTrue(failed.reason().contains("failed at transport"), failed.reason());
     }
 }

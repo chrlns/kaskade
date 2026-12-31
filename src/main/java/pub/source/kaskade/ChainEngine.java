@@ -61,6 +61,8 @@ public final class ChainEngine {
         String lastContent = null;
         ModelRef lastModel = null;
         int lastIndex = -1;
+        boolean anyTransportReached = false;
+        boolean anyFixerFailed = false;
 
         for (int i = 0; i < steps.size(); i++) {
             StepSpec step = steps.get(i);
@@ -87,22 +89,32 @@ public final class ChainEngine {
             if (result == null) {
                 continue; // transport failed after retries: escalate to the next step
             }
+            anyTransportReached = true;
             total += result.costUsd();
 
             String content = fix(step, result.content());
-            if (content != null) {
-                lastContent = content;
-                lastModel = step.model();
-                lastIndex = i;
-                if (accepts(step, content)) {
-                    return new ChainResult.Accepted(content, step.model(), i, total);
-                }
+            if (content == null) {
+                anyFixerFailed = true;
+                continue; // fixer threw or returned null: escalate to the next step
+            }
+            lastContent = content;
+            lastModel = step.model();
+            lastIndex = i;
+            if (accepts(step, content)) {
+                return new ChainResult.Accepted(content, step.model(), i, total);
             }
         }
 
-        return lastContent != null
-                ? new ChainResult.Rejected(lastContent, lastModel, lastIndex, total)
-                : new ChainResult.Failed("all " + steps.size() + " step(s) failed at transport", total);
+        if (lastContent != null) {
+            return new ChainResult.Rejected(lastContent, lastModel, lastIndex, total);
+        }
+        if (anyTransportReached) {
+            return new ChainResult.Failed(
+                    "all " + steps.size() + " step(s) reached the transport but no response could be processed"
+                            + (anyFixerFailed ? " (fixer failed)" : ""),
+                    total);
+        }
+        return new ChainResult.Failed("all " + steps.size() + " step(s) failed at transport", total);
     }
 
     private TransportResult callWithRetries(StepSpec step, String prompt) {
@@ -126,6 +138,10 @@ public final class ChainEngine {
                 content = fixer.fix(content);
             } catch (RuntimeException e) {
                 LOG.warn("fixer failed for {}", step.model(), e);
+                return null;
+            }
+            if (content == null) {
+                LOG.warn("fixer returned null for {}; escalating", step.model());
                 return null;
             }
         }
