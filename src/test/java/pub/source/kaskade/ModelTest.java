@@ -45,5 +45,7 @@ class ModelTest {
         assertThrows(IllegalArgumentException.class, () -> TransportResult.free(null));
         assertThrows(IllegalArgumentException.class, () -> new TransportResult("x", -0.1));
         assertThrows(IllegalArgumentException.class, () -> new TransportResult("x", Double.NaN));
+        assertThrows(IllegalArgumentException.class, () -> new TransportResult("x", Double.POSITIVE_INFINITY));
+        assertThrows(IllegalArgumentException.class, () -> new TransportResult("x", Double.NEGATIVE_INFINITY));
     }
 }
