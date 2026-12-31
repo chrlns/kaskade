@@ -18,9 +18,11 @@ class FixersValidatorsTest {
 
     @Test
     void stripCodeFenceRemovesFenceAndLanguageTag() {
+        assertEquals("{}\n", Fixers.stripCodeFence().fix("  ```json\n{}\n```  "));
         assertEquals("{}\n", Fixers.stripCodeFence().fix("```json\n{}\n```"));
         assertEquals("code\n", Fixers.stripCodeFence().fix("```\ncode\n```"));
         assertEquals("plain", Fixers.stripCodeFence().fix("plain"));
+        assertEquals("plain", Fixers.stripCodeFence().fix("  plain  "));
         assertEquals("```json\n{", Fixers.stripCodeFence().fix("```json\n{"));
     }
 

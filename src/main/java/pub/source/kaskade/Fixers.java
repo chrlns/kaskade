@@ -20,19 +20,19 @@ public final class Fixers {
 
     /**
      * Removes a single surrounding Markdown code fence such as
-     * {@code ```json ... ```}, if present. Content without a fence is
-     * returned unchanged.
+     * {@code ```json ... ```}, if present, and strips surrounding whitespace.
+     * Content without a fence is returned stripped (but otherwise unchanged).
      */
     public static Fixer stripCodeFence() {
         return response -> {
             String s = response.strip();
             if (!s.startsWith("```")) {
-                return response;
+                return s;
             }
             int firstNewline = s.indexOf('\n');
             int lastFence = s.lastIndexOf("```");
             if (firstNewline < 0 || lastFence <= firstNewline) {
-                return response;
+                return s;
             }
             return s.substring(firstNewline + 1, lastFence);
         };
