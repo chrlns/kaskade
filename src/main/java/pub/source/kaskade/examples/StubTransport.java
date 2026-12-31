@@ -6,6 +6,7 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import pub.source.kaskade.ModelRef;
 import pub.source.kaskade.Transport;
@@ -15,11 +16,14 @@ import pub.source.kaskade.TransportResult;
  * A deterministic, scripted {@link Transport} for examples and tests.
  *
  * <p>Replies are queued per <em>model id</em> (the {@link ModelRef#model()}
- * part, so model names must be unique within one chain). Each call consumes
- * the next queued reply; the last queued reply repeats forever, which keeps
- * repeated runs over the same stub deterministic. A model without scripted
- * replies fails like a broken endpoint, which is sometimes exactly what a
- * test wants.</p>
+ * part; the provider is ignored, so model names must be unique within one
+ * {@code StubTransport} instance across all chains that share it). Each call
+ * consumes the next queued reply; the last queued reply repeats forever, which
+ * keeps repeated runs over the same stub deterministic. A model without
+ * scripted replies fails like a broken endpoint, which is sometimes exactly
+ * what a test wants.</p>
+ *
+ * <p>Not thread-safe: do not share one instance across threads.</p>
  */
 public final class StubTransport implements Transport {
 
@@ -57,6 +61,11 @@ public final class StubTransport implements Transport {
      * Scripts a response with a specific cost for the given model.
      */
     public StubTransport respond(String model, String content, double costUsd) {
+        Objects.requireNonNull(model, "model");
+        Objects.requireNonNull(content, "content");
+        if (!Double.isFinite(costUsd) || costUsd < 0.0) {
+            throw new IllegalArgumentException("costUsd must be a finite value >= 0, got " + costUsd);
+        }
         queue(model).addLast(new Reply(content, costUsd, null));
         return this;
     }
@@ -65,6 +74,8 @@ public final class StubTransport implements Transport {
      * Scripts a transport-level failure for the given model.
      */
     public StubTransport fail(String model, RuntimeException failure) {
+        Objects.requireNonNull(model, "model");
+        Objects.requireNonNull(failure, "failure");
         queue(model).addLast(new Reply(null, 0.0, failure));
         return this;
     }
